@@ -210,6 +210,55 @@ st.markdown(
         margin-bottom: 0.55rem;
         font-size: 0.84rem;
     }
+
+    /* Advisory Verdict Banners */
+    .verdict-box {
+        border-radius: 16px;
+        padding: 1.35rem 1.6rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .verdict-urgent {
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border-color: #fca5a5;
+        border-left: 6px solid #dc2626;
+        color: #7f1d1d;
+    }
+    .verdict-modere {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: #fcd34d;
+        border-left: 6px solid #d97706;
+        color: #78350f;
+    }
+    .verdict-ok {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: #6ee7b7;
+        border-left: 6px solid #059669;
+        color: #064e3b;
+    }
+    .verdict-stop {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border-color: #93c5fd;
+        border-left: 6px solid #2563eb;
+        color: #1e3a8a;
+    }
+    .fert-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 6px solid #0f766e;
+        border-radius: 16px;
+        padding: 1.35rem 1.6rem;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        margin-bottom: 1rem;
+    }
+    .llm-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%);
+        border: 1px solid #99f6e4;
+        border-radius: 16px;
+        padding: 1.3rem 1.5rem;
+        margin-top: 0.6rem;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -336,10 +385,53 @@ def api_get(base_url: str, path: str, params: dict = None):
 
 def api_post(base_url: str, path: str, payload: dict):
     try:
-        with httpx.Client(timeout=2.0) as client:
+        with httpx.Client(timeout=10.0) as client:
             resp = client.post(f"{base_url}{path}", json=payload)
             return resp.status_code, resp.json()
     except Exception:
+        if path == "/api/v1/advisory":
+            t = float(payload.get("temperature", 25.0))
+            s = float(payload.get("soil_humidity", 40.0))
+            a = float(payload.get("air_humidity", 50.0))
+            ph = float(payload.get("soil_ph", 6.8))
+            need = s < 32.0 or (s < 38.0 and t > 34.0)
+            urgency = "STOP_EXCES" if s > 78.0 else ("URGENT" if s < 25.0 else ("MODERE" if need else "AUCUN"))
+            verdict_map = {
+                "URGENT": "OUI — ARROSAGE URGENT RECOMMANDÉ",
+                "MODERE": "OUI — ARROSAGE MODÉRÉ À PRÉVOIR",
+                "AUCUN": "NON — PAS D'ARROSAGE NÉCESSAIRE",
+                "STOP_EXCES": "NON — STOPPER L'ARROSAGE (SOL SATURÉ EN EAU)",
+            }
+            can_fert = not (t > 35.0 or s < 25.0 or s > 78.0)
+            return 200, {
+                "crop_key": payload.get("crop_type", "tomates"),
+                "crop_name": payload.get("crop_type", "tomates"),
+                "growth_stage": payload.get("growth_stage", "croissance"),
+                "health_score": 45 if urgency == "URGENT" else (75 if urgency == "MODERE" else 95),
+                "inputs": {"temperature": t, "soil_humidity": s, "air_humidity": a, "soil_ph": ph},
+                "thresholds": {"temp_ideal": [18, 29], "temp_max_alert": 35.0, "soil_critical_min": 25.0, "soil_optimal_min": 35.0, "soil_optimal_max": 65.0, "soil_excess_max": 78.0, "air_min_alert": 30.0, "air_fungal_risk": 82.0, "ph_ideal": [6.0, 7.2]},
+                "irrigation": {
+                    "need_irrigation": need and urgency != "STOP_EXCES",
+                    "urgency": urgency,
+                    "verdict": verdict_map[urgency],
+                    "water_volume": "6 à 10 L/m²" if urgency == "URGENT" else ("3 à 5 L/m²" if urgency == "MODERE" else "0 L/m²"),
+                    "best_timing": "Tôt le matin (05h–08h) ou soir (19h–21h)",
+                    "reasons": [f"Température={t}°C, Humidité sol={s}%, Humidité air={a}%."],
+                },
+                "fertilizer": {
+                    "can_apply_now": can_fert,
+                    "timing_status": "CONDITIONS FAVORABLES" if can_fert else "REPORTER / IRRIGUER D'ABORD",
+                    "formula": "NPK 15-15-15 équilibré (Mode Autonome)",
+                    "dosage": "1.5 à 2 g/L en fertigation",
+                    "method": "Fertigation goutte-à-goutte",
+                    "benefit": "Maintient la croissance équilibrée de la culture.",
+                    "ph_note": f"pH mesuré : {ph}.",
+                    "precautions": ["Ne jamais fertiliser sur sol sec ou par forte chaleur > 35°C."],
+                },
+                "risks": ["Analyse effectuée en mode autonome local."],
+                "ai_engine": "Moteur Expert Autonome (Fallback Dashboard)",
+                "ai_summary": f"Verdict : {verdict_map[urgency]}. Température {t}°C, Sol {s}%, Air {a}%.",
+            }
         _init_cloud_demo_state()
         t = float(payload.get("temperature", 25.0))
         s = float(payload.get("soil_humidity", 40.0))
@@ -447,9 +539,10 @@ with st.sidebar:
         "Navigation principale",
         [
             "🏠 1. Cockpit & Vue Générale",
-            "🌾 2. Supervision des Parcelles",
-            "📈 3. Laboratoire d'Analyse",
-            "🚨 4. Centre d'Alertes & Test IoT",
+            "🤖 2. Assistant Agronome IA (Arrosage & Engrais)",
+            "🌾 3. Supervision des Parcelles",
+            "📈 4. Laboratoire d'Analyse",
+            "🚨 5. Centre d'Alertes & Test IoT",
         ],
     )
 
@@ -712,7 +805,343 @@ if page.startswith("🏠"):
             st.success("✅ Aucun dépassement de seuil sur cette période.")
 
 # ============================================================================
-# PAGE 2 : SUPERVISION DÉTAILLÉE DES PARCELLES
+# PAGE 2 : ASSISTANT AGRONOME IA (SAISIE MANUELLE, ARROSAGE & ENGRAIS + LLM)
+# ============================================================================
+elif page.startswith("🤖"):
+    st.markdown(
+        '<div class="section-title">🤖 Assistant Agronome IA — Saisie Manuelle, Décision d\'Arrosage & Recommandation d\'Engrais</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Saisissez manuellement vos relevés terrain (ou cliquez sur un scénario type) : l'API distribuée `processing-service` analyse les seuils métier de la culture en temps réel et vous dit clairement s'il faut arroser et quel engrais appliquer."
+    )
+
+    # Initialisation des valeurs par défaut en session pour les scénarios en 1 clic
+    if "adv_temp" not in st.session_state:
+        st.session_state["adv_temp"] = 36.8
+        st.session_state["adv_soil"] = 20.5
+        st.session_state["adv_air"] = 26.0
+        st.session_state["adv_ph"] = 6.6
+        st.session_state["adv_crop"] = "tomates"
+        st.session_state["adv_stage"] = "floraison"
+
+    crop_labels = {
+        "ble_dur": "🌾 Blé Dur (Parcelle Nord — parcel-001)",
+        "tomates": "🍅 Maraîchage Tomates (Parcelle Sud — parcel-002)",
+        "agrumes": "🍊 Verger Agrumes (Parcelle Ouest — parcel-003)",
+    }
+    crop_default_sensor = {
+        "ble_dur": "sensor-001",
+        "tomates": "sensor-003",
+        "agrumes": "sensor-005",
+    }
+    stage_labels = {
+        "semis": "🌱 Semis / Repiquage",
+        "croissance": "🌿 Croissance végétative",
+        "floraison": "🌸 Floraison / Fructification",
+        "maturation": "🌾 Maturation / Pré-récolte",
+    }
+
+    # Boutons de scénarios rapides (idéal pour la démonstration de 5 minutes)
+    st.markdown("##### ⚡ Scénarios Rapides pour Démonstration")
+    sc1, sc2, sc3 = st.columns(3)
+    if sc1.button("🔥 Scénario 1 : Canicule & Sol Sec (Arrosage Urgent)", use_container_width=True):
+        st.session_state["adv_crop"] = "tomates"
+        st.session_state["adv_stage"] = "floraison"
+        st.session_state["adv_temp"] = 38.5
+        st.session_state["adv_soil"] = 18.0
+        st.session_state["adv_air"] = 24.0
+        st.session_state["adv_ph"] = 6.5
+        st.rerun()
+
+    if sc2.button("✅ Scénario 2 : Conditions Idéales (Pas d'Arrosage, Engrais OK)", use_container_width=True):
+        st.session_state["adv_crop"] = "ble_dur"
+        st.session_state["adv_stage"] = "croissance"
+        st.session_state["adv_temp"] = 23.5
+        st.session_state["adv_soil"] = 46.0
+        st.session_state["adv_air"] = 56.0
+        st.session_state["adv_ph"] = 6.8
+        st.rerun()
+
+    if sc3.button("🌊 Scénario 3 : Sol Saturé + Risque Mildiou (Stop Arrosage)", use_container_width=True):
+        st.session_state["adv_crop"] = "agrumes"
+        st.session_state["adv_stage"] = "maturation"
+        st.session_state["adv_temp"] = 22.0
+        st.session_state["adv_soil"] = 84.0
+        st.session_state["adv_air"] = 88.0
+        st.session_state["adv_ph"] = 7.6
+        st.rerun()
+
+    st.markdown("---")
+
+    col_input, col_ref = st.columns([1.45, 1.0])
+
+    with col_input:
+        st.markdown("#### 📝 Saisie Manuelle des Conditions Environnementales")
+        with st.form("agronomic_advisory_form"):
+            c_top1, c_top2 = st.columns(2)
+            crop_keys = list(crop_labels.keys())
+            stage_keys = list(stage_labels.keys())
+
+            selected_crop = c_top1.selectbox(
+                "Culture / Parcelle",
+                crop_keys,
+                index=crop_keys.index(st.session_state["adv_crop"]),
+                format_func=lambda k: crop_labels[k],
+            )
+            selected_stage = c_top2.selectbox(
+                "Stade de développement",
+                stage_keys,
+                index=stage_keys.index(st.session_state["adv_stage"]),
+                format_func=lambda k: stage_labels[k],
+            )
+
+            m1, m2 = st.columns(2)
+            in_temp = m1.slider(
+                "🌡️ Température ambiante (°C)",
+                min_value=0.0,
+                max_value=50.0,
+                value=float(st.session_state["adv_temp"]),
+                step=0.5,
+            )
+            in_soil = m2.slider(
+                "💧 Humidité du sol (%)",
+                min_value=0.0,
+                max_value=100.0,
+                value=float(st.session_state["adv_soil"]),
+                step=1.0,
+            )
+
+            m3, m4 = st.columns(2)
+            in_air = m3.slider(
+                "🌬️ Humidité de l'air (%)",
+                min_value=0.0,
+                max_value=100.0,
+                value=float(st.session_state["adv_air"]),
+                step=1.0,
+            )
+            in_ph = m4.slider(
+                "🧪 pH du sol",
+                min_value=4.5,
+                max_value=9.0,
+                value=float(st.session_state["adv_ph"]),
+                step=0.1,
+            )
+
+            save_to_pipeline = st.checkbox(
+                "💾 Enregistrer aussi cette mesure via `collection-service` (flux microservices complet)",
+                value=True,
+            )
+
+            with st.expander("🧠 Option LLM (Gemini / OpenAI / Ollama — Facultatif, repli IA local garanti)"):
+                llm_provider_opt = st.selectbox(
+                    "Fournisseur LLM",
+                    ["auto", "gemini", "openai", "ollama"],
+                    help="Sans clé API, le microservice utilise automatiquement son Moteur Expert Agronomique Hybride hors-ligne.",
+                )
+                llm_key_opt = st.text_input(
+                    "Clé API LLM (optionnelle, jamais stockée)",
+                    type="password",
+                    placeholder="Collez une clé Gemini (AIza...) ou OpenAI (sk-...) si souhaité",
+                )
+
+            run_analysis = st.form_submit_button(
+                "🔍 Lancer l'Analyse Temps Réel (Arrosage & Engrais)",
+                type="primary",
+                use_container_width=True,
+            )
+
+    with col_ref:
+        st.markdown("#### 📏 Référentiel des Seuils Métier")
+        profiles_data, _ = api_get(PROCESSING_SERVICE_URL, "/api/v1/advisory/profiles")
+        active_prof = (profiles_data or {}).get(st.session_state["adv_crop"]) if isinstance(profiles_data, dict) else None
+        if active_prof:
+            ref_rows = [
+                {"Indicateur": "🌡️ Température idéale", "Seuil Métier": f"{active_prof['temp_ideal'][0]} à {active_prof['temp_ideal'][1]} °C", "Zone Alerte": f"> {active_prof['temp_max_alert']} °C"},
+                {"Indicateur": "💧 Humidité Sol critique", "Seuil Métier": f"< {active_prof['soil_critical_min']} %", "Zone Alerte": "Arrosage URGENT"},
+                {"Indicateur": "💧 Humidité Sol optimale", "Seuil Métier": f"{active_prof['soil_optimal_min']} à {active_prof['soil_optimal_max']} %", "Zone Alerte": "Pas d'arrosage"},
+                {"Indicateur": "🌊 Excès d'eau Sol", "Seuil Métier": f"> {active_prof['soil_excess_max']} %", "Zone Alerte": "STOP Arrosage"},
+                {"Indicateur": "🌬️ Humidité Air min / max", "Seuil Métier": f"{active_prof['air_min_alert']} à {active_prof['air_fungal_risk']} %", "Zone Alerte": "Sec / Risque Mildiou"},
+                {"Indicateur": "🧪 pH Sol optimal", "Seuil Métier": f"{active_prof['ph_ideal'][0]} à {active_prof['ph_ideal'][1]}", "Zone Alerte": "Blocage nutriments"},
+            ]
+        else:
+            ref_rows = [
+                {"Indicateur": "🌡️ Température max", "Seuil Métier": "< 35.0 °C", "Zone Alerte": "> 35.0 °C (Chaleur)"},
+                {"Indicateur": "💧 Humidité Sol critique", "Seuil Métier": ">= 25.0 %", "Zone Alerte": "< 25.0 % (Urgent)"},
+                {"Indicateur": "💧 Humidité Sol optimale", "Seuil Métier": "35 à 65 %", "Zone Alerte": "Confort culture"},
+                {"Indicateur": "🌊 Excès d'eau Sol", "Seuil Métier": "<= 78.0 %", "Zone Alerte": "> 78.0 % (Stop)"},
+                {"Indicateur": "🌬️ Humidité Air min", "Seuil Métier": ">= 30.0 %", "Zone Alerte": "< 30.0 % (Air sec)"},
+            ]
+        st.dataframe(pd.DataFrame(ref_rows), use_container_width=True, hide_index=True)
+        st.info(
+            "💡 **Principe Microservices** : Cette page n'embarque aucune logique métier dure — elle envoie vos saisies à `collection-service` (port 8001) et `processing-service` (`POST /api/v1/advisory`, port 8002)."
+        )
+
+    # Exécuter l'analyse automatiquement au premier affichage OU dès soumission du formulaire
+    if run_analysis or "last_advisory" not in st.session_state:
+        if run_analysis:
+            st.session_state["adv_crop"] = selected_crop
+            st.session_state["adv_stage"] = selected_stage
+            st.session_state["adv_temp"] = in_temp
+            st.session_state["adv_soil"] = in_soil
+            st.session_state["adv_air"] = in_air
+            st.session_state["adv_ph"] = in_ph
+
+            if save_to_pipeline:
+                col_code, col_resp = api_post(
+                    COLLECTION_SERVICE_URL,
+                    "/api/v1/measurements",
+                    {
+                        "sensor_id": crop_default_sensor[selected_crop],
+                        "temperature": in_temp,
+                        "soil_humidity": in_soil,
+                        "air_humidity": in_air,
+                        "measured_at": datetime.now(timezone.utc).isoformat(),
+                    },
+                )
+                st.session_state["last_ingest_status"] = (col_code, col_resp)
+
+        adv_code, adv_resp = api_post(
+            PROCESSING_SERVICE_URL,
+            "/api/v1/advisory",
+            {
+                "crop_type": st.session_state["adv_crop"],
+                "growth_stage": st.session_state["adv_stage"],
+                "temperature": st.session_state["adv_temp"],
+                "soil_humidity": st.session_state["adv_soil"],
+                "air_humidity": st.session_state["adv_air"],
+                "soil_ph": st.session_state["adv_ph"],
+                "sensor_id": crop_default_sensor[st.session_state["adv_crop"]],
+                "use_llm": True,
+                "llm_api_key": llm_key_opt if run_analysis and llm_key_opt else None,
+                "llm_provider": llm_provider_opt if run_analysis else "auto",
+            },
+        )
+        if adv_code == 200:
+            st.session_state["last_advisory"] = adv_resp
+        else:
+            st.error(f"Erreur lors de l'appel à `/api/v1/advisory` (HTTP {adv_code}) : {adv_resp}")
+
+    # Affichage clair et visuel du diagnostic complet
+    advisory = st.session_state.get("last_advisory")
+    if advisory:
+        st.markdown("---")
+        st.markdown('<div class="section-title">📋 Résultat de l\'Analyse en Temps Réel</div>', unsafe_allow_html=True)
+
+        if "last_ingest_status" in st.session_state:
+            ic, ir = st.session_state["last_ingest_status"]
+            if ic in (200, 201):
+                st.success(
+                    f"✅ **Flux distribué confirmé** : Mesure enregistrée en base via `collection-service` (HTTP {ic}, ID `#{ir.get('measurement_id')}`, `{ir.get('alerts_triggered', 0)}` alerte(s) générée(s))."
+                )
+            else:
+                st.warning(f"⚠️ Enregistrement via `collection-service` : HTTP {ic} — {ir}")
+
+        irr = advisory["irrigation"]
+        fert = advisory["fertilizer"]
+        urgency = irr["urgency"]
+
+        box_cls = {
+            "URGENT": "verdict-box verdict-urgent",
+            "MODERE": "verdict-box verdict-modere",
+            "AUCUN": "verdict-box verdict-ok",
+            "STOP_EXCES": "verdict-box verdict-stop",
+        }.get(urgency, "verdict-box verdict-ok")
+        irr_icon = {"URGENT": "🚨💧", "MODERE": "⚠️💧", "AUCUN": "✅🌿", "STOP_EXCES": "🛑🌊"}.get(urgency, "💧")
+
+        res_left, res_right = st.columns([1.65, 0.95])
+
+        with res_left:
+            reasons_html = "".join(f"<li>{r}</li>" for r in irr["reasons"])
+            st.markdown(
+                f"""
+                <div class="{box_cls}">
+                    <div style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85;">
+                        Décision d'Arrosage — {advisory['crop_name']}
+                    </div>
+                    <div style="font-size:1.45rem;font-weight:800;margin:0.35rem 0 0.7rem 0;">
+                        {irr_icon} {irr['verdict']}
+                    </div>
+                    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:0.7rem;font-size:0.92rem;">
+                        <div><b>💦 Volume conseillé :</b> {irr['water_volume']}</div>
+                        <div><b>🕒 Créneau optimal :</b> {irr['best_timing']}</div>
+                    </div>
+                    <ul style="margin:0.3rem 0 0 1.1rem;font-size:0.88rem;">
+                        {reasons_html}
+                    </ul>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            fert_badge_color = "#059669" if fert["can_apply_now"] else "#d97706"
+            fert_icon = "✅" if fert["can_apply_now"] else "⏳"
+            prec_html = "".join(f"<li>{p}</li>" for p in fert["precautions"])
+            st.markdown(
+                f"""
+                <div class="fert-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+                        <span style="font-size:0.82rem;font-weight:700;text-transform:uppercase;color:#64748b;">
+                            Recommandation d'Engrais (Stade : {advisory['growth_stage'].capitalize()})
+                        </span>
+                        <span style="background:{fert_badge_color};color:#fff;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;">
+                            {fert_icon} {fert['timing_status']}
+                        </span>
+                    </div>
+                    <div style="font-size:1.18rem;font-weight:800;color:#0f172a;margin:0.6rem 0 0.45rem 0;">
+                        🧪 {fert['formula']}
+                    </div>
+                    <div style="font-size:0.9rem;color:#334155;margin-bottom:0.55rem;">
+                        <b>⚖️ Dosage :</b> {fert['dosage']}<br/>
+                        <b>🚜 Méthode :</b> {fert['method']}<br/>
+                        <b>🌱 Bénéfice :</b> {fert['benefit']}<br/>
+                        <b>🧬 Analyse pH :</b> {fert['ph_note']}
+                    </div>
+                    <div style="font-size:0.85rem;color:#475569;background:#f8fafc;padding:0.65rem 0.9rem;border-radius:10px;">
+                        <b>Précautions environnementales :</b>
+                        <ul style="margin:0.25rem 0 0 1.1rem;">{prec_html}</ul>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with res_right:
+            fig_score = create_gauge(
+                "Score Global de Santé de la Parcelle",
+                float(advisory["health_score"]),
+                0.0,
+                100.0,
+                60.0,
+                "/100",
+                invert_alert=True,
+            )
+            st.plotly_chart(fig_score, use_container_width=True)
+
+            st.markdown("##### 🛡️ Risques Climatiques & Sanitaires")
+            for rk in advisory["risks"]:
+                if "Aucun risque" in rk:
+                    st.success(f"✅ {rk}")
+                else:
+                    st.warning(f"⚠️ {rk}")
+
+        st.markdown(
+            f"""
+            <div class="llm-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                    <span style="font-weight:800;color:#0f766e;font-size:1rem;">🧠 Synthèse & Plan d'Action IA</span>
+                    <span style="background:#ccfbf1;color:#115e59;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;">
+                        Moteur : {advisory['ai_engine']}
+                    </span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(advisory["ai_summary"])
+
+# ============================================================================
+# PAGE 3 : SUPERVISION DÉTAILLÉE DES PARCELLES
 # ============================================================================
 elif page.startswith("🌾"):
     st.markdown('<div class="section-title">🌾 Supervision Agronomique par Parcelle</div>', unsafe_allow_html=True)

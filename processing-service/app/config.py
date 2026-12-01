@@ -20,6 +20,14 @@ class Settings:
         os.getenv("THRESHOLD_AIR_HUMIDITY_MIN", "30.0")
     )
 
+    # Configuration optionnelle LLM (Gemini / OpenAI / Ollama local)
+    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "auto")  # gemini | openai | ollama | local
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    OLLAMA_URL: str = os.getenv("OLLAMA_URL", "")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.2")
+    LLM_TIMEOUT_SECONDS: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "8.0"))
+
     @property
     def thresholds_dict(self):
         return {
@@ -30,4 +38,3 @@ class Settings:
 
 
 settings = Settings()
-

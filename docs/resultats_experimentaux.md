@@ -116,3 +116,4 @@ Container agrisense-processing Started
 1. **Fiabilité sous charge (0,0 % d'erreur) :** Sur l'ensemble des 500 requêtes concurrentes jusqu'à 50 capteurs simultanés, aucune requête n'a échoué (`0,0 %` d'erreur).
 2. **Débit maximal (Throughput) :** Le débit passe de `72,19 req/s` (5 clients) à un plateau stable d'environ **`111 à 113 req/s`** dès 10 clients simultanés, soit une capacité de traitement de plus de **6 700 mesures par minute** sur un seul worker Uvicorn.
 3. **Évolution de la latence :** La latence moyenne augmente linéairement avec la concurrence (`63,98 ms` pour 5 clients -> `407,83 ms` pour 50 clients) car chaque requête effectue deux transactions PostgreSQL et un appel HTTP synchrone inter-services. Pour dépasser `500 req/s`, il suffirait d'augmenter le nombre de workers Uvicorn (`--workers 4`) et d'utiliser un pool de connexions PostgreSQL.
+

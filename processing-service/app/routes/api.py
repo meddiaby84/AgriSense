@@ -2,12 +2,13 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, status
 from app.config import settings
 from app.db import get_db_connection
-from app.schemas.models import EvaluateMeasurementRequest
+from app.schemas.models import EvaluateMeasurementRequest, AdvisoryRequest
 from app.services.processor import (
     evaluate_and_store_alerts,
     compute_descriptive_stats,
     period_to_cutoff_datetime,
 )
+from app.services.advisory import analyze_agronomic_conditions, CROP_PROFILES
 
 router = APIRouter(prefix="/api/v1", tags=["Processing & Consultation"])
 
@@ -15,6 +16,19 @@ router = APIRouter(prefix="/api/v1", tags=["Processing & Consultation"])
 @router.post("/evaluate", summary="Évaluer les seuils d'une mesure et générer les alertes")
 def evaluate_measurement(payload: EvaluateMeasurementRequest):
     return evaluate_and_store_alerts(payload)
+
+
+@router.get("/advisory/profiles", summary="Consulter les profils de cultures et seuils métier")
+def get_advisory_profiles():
+    return CROP_PROFILES
+
+
+@router.post(
+    "/advisory",
+    summary="Analyser en temps réel les conditions et recommander Arrosage + Engrais (IA / LLM)",
+)
+def get_agronomic_advisory(payload: AdvisoryRequest):
+    return analyze_agronomic_conditions(payload)
 
 
 @router.get("/parcels", summary="Consulter la liste des parcelles et leurs capteurs")

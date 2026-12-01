@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Guide de Soutenance Illustré (15 min) — AgriSense</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.6;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      background: #f1f5f9;
+    }
+    .sheet {
+      background: #ffffff;
+      padding: 44px 48px;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 32px 36px;
+      border-radius: 14px;
+      margin-bottom: 26px;
+    }
+    .hero h1 { margin: 0 0 8px 0; font-size: 27px; font-weight: 800; }
+    .hero p { margin: 4px 0; color: #d1fae5; font-size: 14.5px; }
+    .callout {
+      background: #ecfdf5;
+      border-left: 5px solid #059669;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin: 16px 0 24px 0;
+    }
+    .callout-blue {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin: 16px 0 24px 0;
+    }
+    h2 {
+      color: #065f46;
+      border-bottom: 2px solid #d1fae5;
+      padding-bottom: 8px;
+      margin-top: 34px;
+      font-size: 20px;
+    }
+    h3 { color: #0f172a; margin-top: 20px; font-size: 16px; }
+    .img-frame {
+      margin: 20px 0 26px 0;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .img-frame img {
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .img-caption {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px 0;
+      font-size: 13.5px;
+    }
+    th {
+      background: #064e3b;
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #0f766e;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .print-btn {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .sheet { box-shadow: none; border: none; padding: 0; }
+      .print-btn { display: none; }
+      .img-frame { break-inside: avoid; }
+      table { break-inside: auto; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">🖨️ Enregistrer en PDF (Ctrl + P)</button>
+
+  <div class="sheet">
+    <div class="hero">
+      <h1>🎓 Guide Complet de Soutenance Illustré — AgriSense</h1>
+      <p><b>Format imposé :</b> 15 minutes au total (<b>10 min</b> de présentation + <b>5 min</b> de démonstration live)</p>
+      <p><b>Équipe (Trinôme) :</b> DIABY Mohamed • ELBAZ Youssef • BENLAHCEN Mohamed — Master ADIA</p>
+      <p><b>Dépôt GitHub :</b> https://github.com/meddiaby84/AgriSense</p>
+    </div>
+
+    <h2>1. Comment poser une Problématique Réelle et Convaincante</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🌾 Le Problème Terrain (Métier Agricole)</h3>
+        <ul>
+          <li><b>Gaspillage d'eau & stress hydrique :</b> arroser sans connaître l'humidité réelle du sol gaspille 30 à 40 % d'eau ou laisse dépérir la culture lors d'un pic de chaleur (&gt; 35 °C).</li>
+          <li><b>Fertilisation risquée :</b> épandre de l'engrais sur sol sec (&lt; 25 %) ou par canicule brûle les racines ; sur sol saturé (&gt; 78 %), les nitrates sont lessivés.</li>
+          <li><b>Besoin de clarté :</b> l'agriculteur veut un verdict clair (<i>Arroser ou pas ? Quel engrais ?</i>), pas seulement des tableaux de chiffres.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⚙️ Le Problème Technique (Systèmes Distribués)</h3>
+        <ul>
+          <li><b>Fragilité d'un monolithe :</b> si le module d'analyse ou d'IA/LLM plante dans une application monolithique, l'ingestion IoT s'arrête et les données capteurs sont perdues.</li>
+          <li><b>Couplage fort :</b> impossible de faire monter en charge indépendamment la collecte de capteurs et l'analytique IA.</li>
+          <li><b>Fiabilité des données :</b> un capteur défaillant peut envoyer des valeurs physiquement impossibles et corrompre les décisions.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>🎯 Phrase exacte de problématique à énoncer devant le jury :</b><br/>
+      <i>« Comment concevoir une plateforme distribuée, tolérante aux pannes et évolutive, capable de collecter en continu les mesures de capteurs multi-parcelles, de filtrer les valeurs aberrantes, et de fournir en temps réel des décisions agronomiques claires (arrosage et fertilisation assistés par IA/LLM), sans perte de données en cas de panne d'un service ? »</i>
+    </div>
+
+    <h2>2. Comment Expliquer l'Approche Microservices avec Images à l'Appui</h2>
+    <div class="img-frame">
+      <img src="docs/images/agrisense_architecture_visuel.jpg" alt="Architecture Microservices et IA Agricole AgriSense" />
+      <div class="img-caption">Figure 1 — Architecture distribuée AgriSense : des capteurs multi-parcelles aux décisions d'arrosage et d'engrais (API REST & IA/LLM).</div>
+    </div>
+
+    <p>L'application est découpée en <b>5 services autonomes et conteneurisés</b> (Docker Compose) qui communiquent exclusivement par <b>HTTP/REST (JSON)</b> :</p>
+    <ul>
+      <li><b>1. <code>simulator</code> :</b> génère des relevés réalistes pour 5 capteurs actifs (Blé Dur, Tomates, Agrumes) avec <i>retry &amp; backoff</i> si le réseau coupe.</li>
+      <li><b>2. <code>collection-service</code> (Port <code>8001</code>) :</b> valide les plages physiques (Pydantic v2), vérifie que le capteur est actif, stocke la mesure brute puis notifie le traitement.</li>
+      <li><b>3. <code>processing-service</code> (Port <code>8002</code>) :</b> détecte les alertes sur seuils, calcule les statistiques (<code>min/max/moyenne</code>) et expose le moteur <b>Assistant Agronome IA / LLM</b> (<code>POST /api/v1/advisory</code>).</li>
+      <li><b>4. <code>postgres</code> (Port <code>5432</code>) :</b> persistance relationnelle (<code>parcelles</code>, <code>capteurs</code>, <code>mesures</code>, <code>alertes</code>).</li>
+      <li><b>5. <code>dashboard</code> (Port <code>8501</code>) :</b> interface Streamlit + Plotly à 5 vues, <b>zéro connexion SQL directe</b> (100 % API REST).</li>
+    </ul>
+
+    <div class="img-frame">
+      <img src="docs/images/monolithe_vs_microservices.jpg" alt="Monolithe vs Architecture Microservices AgriSense" />
+      <div class="img-caption">Figure 2 — Pourquoi Microservices ? En cas de panne de <code>processing-service</code>, <code>collection-service</code> bascule en Mode Dégradé (<code>accepted_degraded</code>) avec 0 perte de données.</div>
+    </div>
+
+    <h2>3. Tous les Problèmes et Leurs Solutions Exactes dans AgriSense</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Problème</th>
+          <th>Risque sans solution</th>
+          <th>Solution exacte implémentée dans AgriSense</th>
+          <th>Module / Preuve</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>P1. Savoir s'il faut arroser ou non</b></td>
+          <td>Gaspillage d'eau ou stress hydrique de la culture</td>
+          <td>Moteur métier par culture (Blé Dur, Tomates, Agrumes) : compare Température, Humidité sol et Air aux seuils métier et affiche un verdict net (<code>URGENT</code>, <code>MODÉRÉ</code>, <code>AUCUN</code>, <code>STOP EXCÈS</code>), le volume (<code>L/m²</code>) et le meilleur horaire.</td>
+          <td><code>POST /api/v1/advisory</code><br/>Page 2 Dashboard</td>
+        </tr>
+        <tr>
+          <td><b>P2. Choisir et sécuriser les engrais</b></td>
+          <td>Brûlure des racines (sol sec / chaleur) ou lessivage (excès d'eau)</td>
+          <td>Sélection de la formule NPK optimale selon la culture et le stade (<i>semis, croissance, floraison, maturation</i>) + <b>verrou de sécurité</b> qui reporte automatiquement la fertilisation si <code>T &gt; 35°C</code>, <code>Sol &lt; 25%</code> ou <code>Sol &gt; 78%</code> + analyse pH.</td>
+          <td><code>advisory.py</code><br/>Page 2 Dashboard</td>
+        </tr>
+        <tr>
+          <td><b>P3. Mesures aberrantes ou capteur HS</b></td>
+          <td>Corruption des statistiques et fausses alertes</td>
+          <td>Validation Pydantic v2 (<code>[-40,80]°C</code>, <code>[0,100]%</code>) -&gt; rejet <b>HTTP 422</b> ; capteur inconnu -&gt; <b>HTTP 404</b> ; capteur en maintenance (<code>sensor-006</code>) -&gt; <b>HTTP 400</b>.</td>
+          <td><code>collection-service</code><br/>Page 5 Console IoT</td>
+        </tr>
+        <tr>
+          <td><b>P4. Panne du service de traitement</b></td>
+          <td>Perte des mesures envoyées par les capteurs</td>
+          <td>Sauvegarde prioritaire dans PostgreSQL puis appel HTTP avec <code>timeout=5s</code>. Si <code>:8002</code> est arrêté -&gt; <b>HTTP 201 <code>accepted_degraded</code></b> : 0 perte de données.</td>
+          <td><code>collector.py</code><br/>Test résilience validé</td>
+        </tr>
+        <tr>
+          <td><b>P5. Coupure réseau capteurs</b></td>
+          <td>Arrêt brutal du simulateur IoT</td>
+          <td>Boucle de <b>retry avec backoff progressif</b> (<code>MAX_RETRIES=3</code> : 1.5s, 3s, 4.5s) et reprise automatique.</td>
+          <td><code>simulator/app/main.py</code></td>
+        </tr>
+        <tr>
+          <td><b>P6. Panne ou absence de clé LLM</b></td>
+          <td>Blocage de la recommandation IA lors de la démo</td>
+          <td>Architecture <b>IA Hybride avec Fallback</b> : appelle Gemini / OpenAI / Ollama (<code>timeout=8s</code>) si configuré, sinon bascule instantanément sur le Moteur Expert Agronomique local.</td>
+          <td><code>advisory.py</code></td>
+        </tr>
+        <tr>
+          <td><b>P7. Tenue en charge multi-capteurs</b></td>
+          <td>Ralentissement ou erreurs sous trafic concurrent</td>
+          <td>Test de charge asynchrone sur <b>500 requêtes</b> (jusqu'à 50 clients simultanés) : <b>113,33 req/s</b> et <b>0,0 % d'erreur</b>.</td>
+          <td><code>tests/load_test.py</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Déroulé Chronométré de votre Soutenance (15 Minutes)</h2>
+    <div class="callout-blue">
+      <b>⏱️ 10 minutes de Présentation Orale (3 min 20 chacun)</b>
+      <ul>
+        <li><b>DIABY Mohamed (00:00 – 03:20) :</b> Problématique réelle (eau, engrais, limites du monolithe), Architecture 5 microservices Docker, Simulateur IoT &amp; Service de Collecte (<code>8001</code>) + Mode dégradé.</li>
+        <li><b>ELBAZ Youssef (03:20 – 06:40) :</b> Base PostgreSQL (4 tables), Service de Traitement (<code>8002</code>), Algorithme d'alertes &amp; Moteur d'aide à la décision Arrosage/Engrais + IA/LLM.</li>
+        <li><b>BENLAHCEN Mohamed (06:40 – 10:00) :</b> Tableau de bord 100 % REST, Tests automatisés (<code>15/15 PASSED</code>), Benchmark de charge (<code>113 req/s</code>, <code>0 %</code> erreur) &amp; Perspectives.</li>
+      </ul>
+      <b>🎬 5 minutes de Démonstration Live (sur <code>http://127.0.0.1:8501</code>)</b>
+      <ol>
+        <li><b>Min 10–11 :</b> Ouvrir <b>Page 1 (Cockpit)</b> -&gt; montrer les 3 services verts, les 3 parcelles et les mesures temps réel.</li>
+        <li><b>Min 11–13 :</b> Ouvrir <b>Page 2 (Assistant Agronome IA)</b> -&gt; cliquer sur <b>🔥 Scénario 1 (Canicule &amp; Sol Sec)</b> puis <b>Lancer l'Analyse</b> -&gt; montrer le verdict <b>ARROSAGE URGENT</b>, le <b>report sécurité Engrais</b> + formule NPK et la synthèse IA/LLM ; puis cliquer sur <b>✅ Scénario 2 (Idéal)</b> pour montrer le passage au vert (<i>Pas d'arrosage, Fertilisation OK</i>).</li>
+        <li><b>Min 13–14 :</b> Ouvrir <b>Page 5 (Console IoT)</b> -&gt; tester en 1 clic le rejet <b>HTTP 422</b> (<code>145°C</code>) et le rejet <b>HTTP 400</b> (<code>sensor-006</code> en maintenance).</li>
+        <li><b>Min 14–15 :</b> Présenter le <b>scénario de panne</b> (arrêt de <code>processing-service</code> -&gt; <code>accepted_degraded</code>, 0 perte de donnée, puis redémarrage).</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>
